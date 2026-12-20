@@ -55,10 +55,17 @@ fun MainScreen(
         mutableStateListOf<Int>()
     }
 
-    LaunchedEffect(sharedFlow) {
-        sharedFlow.collect { value ->
-            println("Collecting $value")
-            messages.add(value)
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(sharedFlow, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(
+            Lifecycle.State.STARTED
+        ) {
+            sharedFlow.collect { value ->
+                println("Collecting $value")
+
+                messages.add(value)
+            }
         }
     }
 
